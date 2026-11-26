@@ -30,6 +30,10 @@ Para desarrollo, `frontend\.env` puede conservar:
 
 ```ini
 VITE_API_URL=/api
+VITE_API_HOST=127.0.0.1
+VITE_API_PORT=8001
+VITE_FRONTEND_HOST=0.0.0.0
+VITE_FRONTEND_PORT=5173
 ```
 
 El proxy de `frontend\vite.config.js` reenvía `/api` y `/admin` a Django en `127.0.0.1:8001`.

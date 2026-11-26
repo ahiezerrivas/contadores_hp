@@ -17,9 +17,12 @@ Requiere:
 
 import pyodbc
 from datetime import datetime
+from decouple import AutoConfig
 
-SERVER = r"localhost\HPWJA"
-DATABASE = "HPWJA"
+config = AutoConfig(search_path="backend")
+
+SERVER = config("HPWJA_SERVER", default=r"localhost\HPWJA")
+DATABASE = config("HPWJA_DATABASE", default="HPWJA")
 OUTPUT_FILE = "dispositivos.txt"
 
 CONN_STR = (

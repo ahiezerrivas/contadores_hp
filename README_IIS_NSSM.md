@@ -33,7 +33,10 @@ En `backend\.env` usa una configuración de producción, especialmente:
 
 ```ini
 DEBUG=False
-ALLOWED_HOSTS=localhost,127.0.0.1,10.0.114.27
+APP_HOST=10.0.114.27
+BACKEND_BIND_HOST=0.0.0.0
+BACKEND_PORT=8001
+FRONTEND_PORT=5173
 ```
 
 ### 2. Compilar React

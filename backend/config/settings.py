@@ -26,7 +26,14 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+APP_HOST = config('APP_HOST', default='localhost')
+FRONTEND_PORT = config('FRONTEND_PORT', default='5173')
+
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default=f'localhost,127.0.0.1,{APP_HOST}',
+    cast=Csv(),
+)
 
 
 # Application definition
@@ -60,7 +67,11 @@ MIDDLEWARE = [
 
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
-    default='http://localhost:5173,http://127.0.0.1:5173,http://10.0.114.27:5173',
+    default=(
+        f'http://localhost:{FRONTEND_PORT},'
+        f'http://127.0.0.1:{FRONTEND_PORT},'
+        f'http://{APP_HOST}:{FRONTEND_PORT}'
+    ),
     cast=Csv(),
 )
 

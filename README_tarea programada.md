@@ -75,17 +75,54 @@ valores configurados.
 
 ## Crear la tarea programada
 
+### Opción automática (recomendada)
+
+Abre PowerShell **como administrador**, ajusta los `.env` y ejecuta:
+
+```powershell
+& "C:\ruta\al\proyecto\tareainventario.ps1" -InstallTask
+```
+
+El parámetro registra (o actualiza) la tarea `HP Inventario - Servidores de
+desarrollo` para que se ejecute **al iniciar Windows**, aunque nadie haya
+iniciado sesión, y la inicia inmediatamente. Se ejecuta como `SYSTEM`, así que
+no pide ni almacena tu contraseña. El script requiere PowerShell elevado para
+registrar la tarea como cuenta del sistema.
+
+Antes de usar esta opción, verifica que `SYSTEM` pueda leer el proyecto,
+ejecutar Python y npm, y escribir en `logs`. Si `npm` no está disponible en el
+`PATH` del sistema, define `NPM_COMMAND` con su ruta completa en
+`backend\.env`. Python usa por defecto `venv\Scripts\python.exe` dentro del
+proyecto; si hace falta, define `PYTHON_EXECUTABLE`.
+
+**Importante:** HPWJA está configurado con autenticación integrada de Windows.
+Al ejecutar Django como `SYSTEM`, SQL Server recibe la identidad del equipo
+(por ejemplo, `DOMINIO\EQUIPO$`) en vez de tu usuario. La conexión fallará si
+esa identidad no tiene permisos en HPWJA. Confirma los permisos con el
+administrador de SQL Server y revisa `logs\backend.err.log` después de la
+prueba. No se debe cambiar la identidad a `SYSTEM` si la política de red o de
+base de datos no permite ese acceso.
+
+Reemplaza `C:\ruta\al\proyecto` por la ruta real. Para verificar que quedó
+registrada:
+
+```powershell
+Get-ScheduledTask -TaskName 'HP Inventario - Servidores de desarrollo' |
+  Select-Object TaskName, State,
+    @{Name='Usuario'; Expression={$_.Principal.UserId}}
+```
+
+Si cambias de ubicación el proyecto, vuelve a ejecutar `-InstallTask` desde
+la nueva ruta para actualizar la acción guardada.
+
+### Opción manual
+
 1. Abre **Programador de tareas** de Windows y selecciona **Crear tarea**.
 2. En **General**:
    - Nombre: `HP Inventario - Servidores de desarrollo`.
-   - Selecciona la cuenta de Windows que tiene acceso al proyecto y a las
-     bases de datos.
-   - Para ejecutarla al iniciar Windows sin iniciar sesión, selecciona
-     **Ejecutar tanto si el usuario inició sesión como si no**.
-   - No uses `SYSTEM` salvo que hayas configurado y probado explícitamente el
-     acceso de esa cuenta al proyecto, Python, npm y las bases de datos.
-3. En **Desencadenadores**, crea uno **Al iniciar el sistema**. También puedes
-   agregar uno **Al iniciar sesión** si ese comportamiento se ajusta mejor.
+   - Selecciona **SYSTEM** como cuenta de usuario.
+   - Selecciona **Ejecutar tanto si el usuario inició sesión como si no**.
+3. En **Desencadenadores**, crea uno **Al iniciar el sistema**.
 4. En **Acciones**, crea una acción **Iniciar un programa**:
    - Programa o script:
      `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`
@@ -93,7 +130,7 @@ valores configurados.
      `-NoProfile -ExecutionPolicy Bypass -File "C:\ruta\al\proyecto\tareainventario.ps1"`
    - Iniciar en:
      `C:\ruta\al\proyecto`
-5. Guarda la tarea. Si Windows lo solicita, ingresa la contraseña de la cuenta.
+5. Guarda la tarea. Al usar la cuenta `SYSTEM`, no se requiere contraseña.
 6. Haz clic derecho en la tarea y selecciona **Ejecutar** para probarla.
 
 Sustituye `C:\ruta\al\proyecto` en los argumentos y en **Iniciar en** por la

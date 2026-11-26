@@ -1,3 +1,7 @@
+param(
+    [switch]$InstallTask
+)
+
 $ErrorActionPreference = 'Stop'
  
 $projectRoot = $PSScriptRoot
@@ -50,6 +54,45 @@ if (-not (Test-Path -LiteralPath $pythonExecutable -PathType Leaf)) {
 
 if (-not (Test-Path -LiteralPath $npmCommand -PathType Leaf)) {
     throw "No se encontro npm: $npmCommand"
+}
+
+if ($InstallTask) {
+    $scheduledTaskName = 'HP Inventario - Servidores de desarrollo'
+    $currentIdentity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+    $currentPrincipal = New-Object System.Security.Principal.WindowsPrincipal($currentIdentity)
+    if (-not $currentPrincipal.IsInRole([System.Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw 'Abre PowerShell como administrador para registrar una tarea que se ejecute como SYSTEM.'
+    }
+
+    $powershellExecutable = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+    if (-not (Test-Path -LiteralPath $powershellExecutable -PathType Leaf)) {
+        throw "No se encontro Windows PowerShell: $powershellExecutable"
+    }
+
+    $action = New-ScheduledTaskAction `
+        -Execute $powershellExecutable `
+        -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" `
+        -WorkingDirectory $projectRoot
+    $trigger = New-ScheduledTaskTrigger -AtStartup
+    $principal = New-ScheduledTaskPrincipal `
+        -UserId 'SYSTEM' `
+        -LogonType ServiceAccount `
+        -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew
+
+    Register-ScheduledTask `
+        -TaskName $scheduledTaskName `
+        -Action $action `
+        -Trigger $trigger `
+        -Principal $principal `
+        -Settings $settings `
+        -Description 'Inicia los servidores de desarrollo Django y Vite al arrancar Windows como SYSTEM.' `
+        -Force | Out-Null
+
+    Start-ScheduledTask -TaskName $scheduledTaskName
+    Write-Host "Tarea '$scheduledTaskName' registrada para iniciar Windows como SYSTEM y ejecutada ahora."
+    return
 }
  
 function Test-PortInUse {

@@ -90,6 +90,8 @@ npm run dev
 
 ## Extraer / respaldar la base de datos
 
+Para copiar y restaurar toda la base PostgreSQL en otro equipo, sigue la guía [README_RESPALDO_POSTGRES.md](README_RESPALDO_POSTGRES.md).
+
 ### Opción A: Extraer dispositivos desde HP Web Jetadmin a PostgreSQL
 
 Para traer los dispositivos de HPWJA y guardarlos en la base de datos de Django:

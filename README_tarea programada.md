@@ -140,12 +140,7 @@ el proyecto, además de escritura en la carpeta `logs`.
 ## Consultar el estado
 
 ```powershell
-Get-ScheduledTask -TaskName 'HP Inventario - Servidores de desarrollo' |
-  Select-Object TaskName, State,
-    @{Name='Usuario'; Expression={$_.Principal.UserId}}
-
-Get-ScheduledTaskInfo -TaskName 'HP Inventario - Servidores de desarrollo' |
-  Select-Object LastRunTime, LastTaskResult
+netstat -ano | findstr LISTENING | findstr ":8001 :5173"
 ```
 
 La tarea solo lanza los procesos y luego puede aparecer como `Ready`; eso no
